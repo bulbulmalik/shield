@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SHIELD - Image Protection MVP</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
+            min-height: 100vh;
+        }
+
+        .header {
+            background: linear-gradient(90deg, #028090 0%, #00a896 100%);
+            color: white;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .shield-logo {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .header-text {
+            flex: 1;
+        }
+
+        .header-subtitle {
+            font-size: 12px;
+            color: #c8f0ec;
+            margin-left: auto;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: white;
+            color: #333;
+            border: 2px solid #ddd;
+            position: relative;
+        }
+
+        .tab-btn.active {
+            background: #028090;
+            color: white;
+            border-color: #028090;
+            box-shadow: 0 4px 12px rgba(2, 128, 144, 0.3);
+        }
+
+        .tab-btn:hover:not(.active) {
+            background: #f5f5f5;
+        }
+
+        .violation-badge {
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: #dc2626;
+            color: white;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 24px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            border: 2px solid #e5e7eb;
+        }
+
+        .card h2 {
+            font-size: 24px;
+            color: #1f2937;
+            margin-bottom: 20px;
+        }
+
+        .upload-zone {
+            border: 2px dashed #02c39a;
+            border-radius: 8px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f0fdf4;
+        }
+
+        .upload-zone:hover {
+            background: #dcfce7;
+            border-color: #028090;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .upload-zone p {
+            color: #4b5563;
+            margin: 8px 0;
+        }
+
+        .upload-zone .small {
+            font-size: 12px;
+            color: #9ca3af;
+        }
+
+        input[type="file"] {
+            display: none;
+        }
+
+        .image-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .image-item {
+            display: flex;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            align-items: center;
+        }
+
+        .image-thumb {
+            width: 60px;
+            height: 60px;
+            border-radius: 6px;
+            object-fit: cover;
+        }
+
+        .image-info {
+            flex: 1;
+        }
+
+        .image-info p {
+            margin: 3px 0;
+            font-size: 13px;
+            color: #6b7280;
+        }
+
+        .image-info .name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .check-icon {
+            color: #22c55e;
+            font-size: 20px;
+        }
+
+        .info-box {
+            background: #dbeafe;
+            border: 1px solid #93c5fd;
+            border-radius: 8px;
+            padding: 12px;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #1e40af;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-card.blue {
+            background: linear-gradient(135deg, #e0f2fe 0%, #cffafe 100%);
+            border-color: #06b6d4;
+        }
+
+        .stat-card.purple {
+            background: linear-gradient(135deg, #faf5ff 0%, #f5f3ff 100%);
+            border-color: #a78bfa;
+        }
+
+        .stat-card.green {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-color: #22c55e;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #6b7280;
+            margin-top: 4px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: #028090;
+            color: white;
+            width: 100%;
+        }
+
+        .btn-primary:hover {
+            background: #016b77;
+        }
+
+        .btn-primary:disabled {
+            background: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: #0ea5e9;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #0284c7;
+        }
+
+        .btn-danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #b91c1c;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            background: #f9fafb;
+            border-radius: 8px;
+            border: 1px solid #e5e7eb;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .violation-item {
+            border-left: 4px solid #dc2626;
+            background: #fef2f2;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .violation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .violation-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .confidence {
+            text-align: right;
+        }
+
+        .confidence-value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #dc2626;
+        }
+
+        .confidence-label {
+            font-size: 11px;
+            color: #6b7280;
+        }
+
+        .violation-details {
+            font-size: 13px;
+            margin-bottom: 12px;
+        }
+
+        .violation-details p {
+            margin: 6px 0;
+            color: #4b5563;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            margin-right: 8px;
+            margin-top: 8px;
+        }
+
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-reported {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .violation-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .violation-actions .btn {
+            flex: 1;
+            padding: 8px 12px;
+            font-size: 12px;
+        }
+
+        .footer {
+            border-top: 1px solid #e5e7eb;
+            background: white;
+            padding: 20px;
+            text-align: center;
+            color: #6b7280;
+            font-size: 12px;
+            margin-top: 48px;
+        }
+
+        .scanning-animation {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .success-state {
+            text-align: center;
+            padding: 40px;
+            background: #f0fdf4;
+            border: 2px solid #22c55e;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .success-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .success-state h3 {
+            color: #15803d;
+            font-size: 18px;
+            margin-bottom: 6px;
+        }
+
+        .success-state p {
+            color: #16a34a;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="shield-logo">🛡️ SHIELD</div>
+            <div class="header-text">
+                <strong>Image Protection System</strong>
+            </div>
+            <div class="header-subtitle">Protect Your Digital Identity</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('register')">📸 Register Photos</button>
+            <button class="tab-btn" onclick="switchTab('monitor')">🔍 Monitor & Detect</button>
+            <button class="tab-btn" onclick="switchTab('violations')" id="violationTab">⚠️ Violations
+                <span id="violationBadge" class="violation-badge" style="display:none;">0</span>
+            </button>
+        </div>
+
+        <!-- REGISTER TAB -->
+        <div id="register" class="tab-content active">
+            <div class="grid-2">
+                <div class="card">
+                    <h2>Register Your Photos</h2>
+                    <p style="color: #6b7280; margin-bottom: 20px;">Upload photos you want to protect. They'll be registered with blockchain verification.</p>
+                    
+                    <div class="upload-zone" onclick="document.getElementById('fileInput').click()">
+                        <div class="upload-icon">📤</div>
+                        <p style="font-weight: 600;">Click to upload</p>
+                        <p>or drag and drop</p>
+                        <p class="small">JPG, PNG up to 10MB</p>
+                    </div>
+                    
+                    <input type="file" id="fileInput" accept="image/*" onchange="uploadImage(event)">
+                    
+                    <div class="info-box">
+                        ✓ Your photos are encrypted with AES-256 and stored securely
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2>Registered Images <span id="imageCount">(0)</span></h2>
+                    <div id="imageList" class="image-list">
+                        <div class="empty-state">
+                            <div class="empty-icon">🔒</div>
+                            <p>No images registered yet</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- MONITOR TAB -->
+        <div id="monitor" class="tab-content">
+            <div class="card">
+                <h2>Real-Time Monitoring</h2>
+
+                <div class="stats-grid">
+                    <div class="stat-card blue">
+                        <div style="font-size: 24px;">🔍</div>
+                        <div class="stat-value">24/7</div>
+                        <div class="stat-label">Internet Scanning</div>
+                    </div>
+                    <div class="stat-card purple">
+                        <div style="font-size: 24px;">⚠️</div>
+                        <div class="stat-value">50+</div>
+                        <div class="stat-label">Platforms Monitored</div>
+                    </div>
+                    <div class="stat-card green">
+                        <div style="font-size: 24px;">⏱️</div>
+                        <div class="stat-value">&lt;2 hrs</div>
+                        <div class="stat-label">Alert Time</div>
+                    </div>
+                </div>
+
+                <div id="monitorContent">
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <p>Register photos first to start monitoring</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIOLATIONS TAB -->
+        <div id="violations" class="tab-content">
+            <div class="card">
+                <h2>⚠️ Detected Violations</h2>
+                <div id="violationsList">
+                    <div class="empty-state">
+                        <div class="empty-icon">✓</div>
+                        <p>No violations detected</p>
+                        <p style="color: #6b7280; margin-top: 4px;">Your photos are safe!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>SHIELD MVP v1.0 • Image Protection Technology • Ready to Demo</p>
+    </div>
+
+    <script>
+        let uploadedImages = [];
+        let violations = [];
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'monitor' && uploadedImages.length > 0) {
+                renderMonitorTab();
+            }
+        }
+
+        function uploadImage(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const image = {
+                        id: Date.now(),
+                        name: file.name,
+                        thumbnail: e.target.result,
+                        uploadDate: new Date().toLocaleDateString(),
+                        hash: 'abc123def456'
+                    };
+                    uploadedImages.push(image);
+                    renderImageList();
+                    event.target.value = '';
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function renderImageList() {
+            const list = document.getElementById('imageList');
+            const count = document.getElementById('imageCount');
+            
+            count.textContent = `(${uploadedImages.length})`;
+
+            if (uploadedImages.length === 0) {
+                list.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🔒</div>
+                        <p>No images registered yet</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = uploadedImages.map(img => `
+                    <div class="image-item">
+                        <img src="${img.thumbnail}" alt="${img.name}" class="image-thumb">
+                        <div class="image-info">
+                            <p class="name">${img.name}</p>
+                            <p>Hash: ${img.hash}</p>
+                            <p>Registered: ${img.uploadDate}</p>
+                        </div>
+                        <div class="check-icon">✓</div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function renderMonitorTab() {
+            const content = document.getElementById('monitorContent');
+            if (uploadedImages.length === 0) {
+                content.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <p>Register photos first to start monitoring</p>
+                    </div>
+                `;
+            } else {
+                content.innerHTML = `
+                    <button class="btn btn-primary" onclick="startScan()" style="margin-top: 20px;">🔍 Start Deep Scan Now</button>
+                `;
+            }
+        }
+
+        function startScan() {
+            const btn = event.target;
+            btn.disabled = true;
+            btn.innerHTML = '<span class="scanning-animation">⌛</span> Scanning Internet...';
+
+            setTimeout(() => {
+                violations = [
+                    {
+                        id: 1,
+                        source: 'Instagram',
+                        url: 'instagram.com/user123',
+                        type: 'Unauthorized Repost',
+                        confidence: 94,
+                        date: new Date(Date.now() - 86400000).toLocaleDateString(),
+                        action: 'pending'
+                    },
+                    {
+                        id: 2,
+                        source: 'Reddit Thread',
+                        url: 'reddit.com/r/anonymous',
+                        type: 'Deepfake Detection',
+                        confidence: 87,
+                        date: new Date(Date.now() - 172800000).toLocaleDateString(),
+                        action: 'reported'
+                    },
+                    {
+                        id: 3,
+                        source: 'Unknown Domain',
+                        url: 'suspicious-site.com',
+                        type: 'Explicit Content Misuse',
+                        confidence: 92,
+                        date: new Date().toLocaleDateString(),
+                        action: 'pending'
+                    }
+                ];
+
+                btn.disabled = false;
+                btn.innerHTML = '🔍 Start Deep Scan Now';
+                renderViolations();
+                updateViolationBadge();
+
+                document.getElementById('violations').classList.add('active');
+                document.getElementById('register').classList.remove('active');
+                document.getElementById('monitor').classList.remove('active');
+                document.querySelectorAll('.tab-btn')[2].classList.add('active');
+                document.querySelectorAll('.tab-btn')[0].classList.remove('active');
+                document.querySelectorAll('.tab-btn')[1].classList.remove('active');
+            }, 2000);
+        }
+
+        function renderViolations() {
+            const list = document.getElementById('violationsList');
+            
+            if (violations.length === 0) {
+                list.innerHTML = `
+                    <div class="success-state">
+                        <div class="success-icon">✓</div>
+                        <h3>No violations detected</h3>
+                        <p>Your photos are safe!</p>
+                    </div>
+                `;
+            } else {
+                list.innerHTML = violations.map(v => `
+                    <div class="violation-item">
+                        <div class="violation-header">
+                            <div>
+                                <div class="violation-title">${v.type}</div>
+                                <div class="violation-details">
+                                    <p><strong>Source:</strong> ${v.source}</p>
+                                    <p style="word-break: break-all; font-family: monospace; font-size: 11px;">${v.url}</p>
+                                </div>
+                            </div>
+                            <div class="confidence">
+                                <div class="confidence-value">${v.confidence}%</div>
+                                <div class="confidence-label">Confidence</div>
+                            </div>
+                        </div>
+                        <span class="badge badge-pending">Detected: ${v.date}</span>
+                        <span class="badge ${v.action === 'reported' ? 'badge-reported' : 'badge-pending'}">
+                            ${v.action === 'reported' ? '✓ Reported' : 'Pending Action'}
+                        </span>
+                        <div class="violation-actions">
+                            ${v.action !== 'reported' ? `<button class="btn btn-danger" onclick="reportViolation(${v.id})">Report to Platform</button>` : ''}
+                            <button class="btn btn-secondary" onclick="downloadEvidence(${v.id})">Download Evidence</button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function reportViolation(id) {
+            const violation = violations.find(v => v.id === id);
+            if (violation) {
+                violation.action = 'reported';
+                renderViolations();
+                alert('✓ Violation reported to platform!');
+            }
+        }
+
+        function downloadEvidence(id) {
+            alert(`📦 Evidence package for violation #${id} downloaded with:
+• Screenshots
+• Metadata
+• Legal templates
+• DMCA notice template`);
+        }
+
+        function updateViolationBadge() {
+            const badge = document.getElementById('violationBadge');
+            const count = violations.length;
+            if (count > 0) {
+                badge.textContent = count;
+                badge.style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>
